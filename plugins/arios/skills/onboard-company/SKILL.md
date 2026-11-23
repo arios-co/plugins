@@ -159,11 +159,9 @@ connection registered. It can add a company without adding a scope, also for a s
 - Otherwise name the company and the scopes in `missing_scopes`. When `missing_scopes` is empty, the
   connection already holds every scope the call needs. Say that only the company needs approval, and
   do not say a scope or a permission is missing. Give one connect step for this client. In Claude
-  Code that is `/mcp`, then authenticate the `arios` server. In Codex CLI keep every scope from
-  `challenge_scopes` in `--scopes`, comma-separated. The founder ticks the company and keeps
-  "Prepare your application" ticked. The page starts with only the companies this connection
-  registered ticked. Name each other company that `identity_get_connection` lists, and ask the
-  founder to tick it again. When it lists no other company, say nothing about other companies.
+  Code that is `/mcp`, then authenticate the `arios` server. In Codex CLI use `challenge_scopes` as
+  given in `--scopes`, comma-separated. The page ticks the company with the scopes the call needs
+  and keeps the access the connection holds. Say nothing about other companies.
 - Keep the refused call's company, full arguments and `idempotency_key`. Wait for the founder to say
   they approved. Never ask for a token, a code or an address from the browser.
 - End the reply after asking the founder to approve access and say when they have done so. Ask no
@@ -172,7 +170,7 @@ connection registered. It can add a company without adding a scope, also for a s
   includes those requests. Resume only after the founder explicitly says they approved.
 - Read `identity_get_connection` again after that answer. Repeat the refused call once with the same
   arguments and key only when the company and every needed scope are approved. A registration call
-  needs `kyc.register` and no company.
+  needs `onboarding` and no company.
 - If access is still missing, offer the work in Arios and stop. Give no second connect step. Stop
   the reply there, with no conditional suggestion to reconnect again. Stop when the founder
   declines. An `agent_forbidden` permission refusal gets no reconnect attempt.
@@ -184,15 +182,15 @@ no retry.
 ## Steps
 
 1. **Choose registration or an existing application.** Read `identity_get_connection` when the
-   company or access is unclear. A valid connection can hold `kyc.register` with no company. Follow
+   company or access is unclear. A valid connection can have `onboarding` with no company. Follow
    connect-arios when tools are missing. For an existing application or a follow-up, use its company
    and go to step 5. Ask which company when several are possible. For a second company, keep the new
    registration separate from existing companies. The first three tools act for the person and take
    no `company_id`. After creation, use its returned `company_id` on every company tool.
-   - A registration needs `kyc.register` in the connection's `scopes`. When it is missing, give the
-     connect step of "Connect to register a company" in connect-arios. It also pre-approves
-     `kyc.prepare` for the new company, so the application work can start right after registration.
-     Wait for the founder to say they approved.
+   - A registration needs `onboarding` on the connection. When it is missing, give the connect step
+     of "Connect to register a company" in connect-arios. Onboarding also gives the new company
+     `kyc.prepare`, so the application work can start right after registration. Wait for the founder
+     to say they approved.
 2. **Find the registry extract.** Ask for it or find the file the founder named. Confirm its
    registration country when unclear. Use the actual filename, MIME type and byte size. Call
    `kyc_start_company_prefill` with those fields, `country` and a fresh `idempotency_key`.
@@ -225,9 +223,9 @@ no retry.
    retries. Report registration only from a successful result.
    - `company_exists_for_you`: the founder already belongs to a company with this registration
      number. The refusal holds no company id. Give one connect step that ticks that company by its
-     name, from the confirmed details, with "Prepare your application". Never invent a company id.
-     Stop without retrying registration or claiming this call created or seeded an application.
-     Continue with a read only after approval.
+     name, from the confirmed details, with "Prepare the onboarding application". Never invent a
+     company id. Stop without retrying registration or claiming this call created or seeded an
+     application. Continue with a read only after approval.
    - `company_registration_limit`: this connection registered three companies, the most one
      connection registers. A new connection can register more. Give the connect step of "Connect to
      register a company" in connect-arios. Keep the confirmed details, and make the same
@@ -238,9 +236,10 @@ no retry.
    - Report `registration_number_exists` or `company_registration_invalid` and stop. Do not try a
      different number or country.
    - A successful result gives `company_id`, `application`, `connection_scopes` and its current
-     landing link. `connection_scopes` lists the registration scopes this connection holds in the
-     new company. It is empty when the company did not join the connection. When it holds
-     `kyc.prepare`, go on to step 5 with the returned company. Ask for no new approval.
+     landing link. `connection_scopes` lists the scopes this connection holds in the new company:
+     `kyc.prepare` and the deferred scopes. It is empty when the company did not join the
+     connection. When it holds `kyc.prepare`, go on to step 5 with the returned company. Ask for no
+     new approval.
    - When `connection_scopes` is absent, empty or lacks `kyc.prepare`, the connection cannot prepare
      the application yet. An absent list is empty. Call `kyc_get_application` for the returned
      company with its `application.case_id` and follow the access recovery above. If it needs

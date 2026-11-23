@@ -32,20 +32,20 @@ refusal that lists the approved companies. Give the person that name, and read i
 2. Report, in plain words:
    - the connection name and the person it acts for,
    - when the person must approve the connection again,
-   - the scopes approved for the connection, from `scopes`,
-   - the scopes approved for a company that this connection registers, from `registration_scopes`,
+   - whether the connection may onboard new companies, from `onboarding`,
+   - the scopes each company this connection registers gets, from `onboarding.deferred_scopes`,
    - each approved company, with the scopes approved in it and the scopes usable in it. Say which
      companies this connection registered.
 3. Read the scopes of each company from that company. An absent list is empty, and an absent
    `registered` is false.
-   - `approved_scopes` holds the scopes the person approved for this connection in that company. A
-     company with `registered: true` was registered by this connection. Its approved scopes are the
-     registration scopes plus the person scopes, so they can differ from the connection's `scopes`.
-     Every other company has the connection's `scopes`.
+   - `approved_scopes` holds the scopes the person approved for this connection in that company.
+     Each company has its own scopes, so two companies can differ. A company with `registered: true`
+     was registered by this connection. Its approved scopes are `kyc.prepare` plus the deferred
+     scopes.
    - `usable_scopes` holds the approved scopes that the person's permissions in Arios cover there.
-   - A person scope, such as `kyc.register`, is in the lists of every company. It acts for the
-     person and needs no company. Report it once with the connection's `scopes`, not for each
-     company.
+   - `onboarding` is present when the person let the connection register new companies and prepare
+     their applications. It gives the connection `kyc.register` and `kyc.prepare`. `kyc.register`
+     acts for the person and needs no company. Report onboarding once, not for each company.
 4. Compare the company's `approved_scopes` with its `usable_scopes` for the work the person asks
    about.
    - When the scope is not among the company's `approved_scopes`, say that the person connects again
@@ -56,7 +56,7 @@ refusal that lists the approved companies. Give the person that name, and read i
      permission there. Name the company and say that somebody with the rights in Arios must give the
      person that permission before the connection can do that work there.
    - When the scope is usable in the company, say that the connection can do that work there.
-5. When the connection holds no company, say so. A connection with `kyc.register` can register a
+5. When the connection holds no company, say so. A connection with `onboarding` can register a
    company for this person. Point to onboard-company. This is a valid connection, and an empty
    company list alone is no reason to reconnect. With more than one company, name them all. Company
    tools need a company, and the next skill asks which one. Registration tools need none. Never pick
@@ -73,27 +73,25 @@ Use this connect step when the agent will register a company for the person. It 
 person new to Arios and for a person who already belongs to companies. One approval covers the
 registration and the work in the new company, so the agent can prepare its application at once.
 
-1. Ask for `kyc.register`, `kyc.prepare` and the company scopes the person wants the agent to use in
-   the new company: `account.read`, `payables.intake` and `payments.prepare`. Leave out a company
-   scope the person does not want.
-2. Tell the person what to tick on the Arios page:
-   - "Register a company".
-   - The boxes in the section for a company this app registers for the person. "Prepare your
-     application" is `kyc.prepare`, and it lets the agent prepare the application. "Read accounts
-     and transactions" is `account.read`. "Add bills" is `payables.intake`. "Prepare payments for
-     you to send" is `payments.prepare`.
+1. Ask for `kyc.register` only.
+2. Tell the person what the Arios page shows:
+   - "Onboard & manage new companies" starts ticked. It lets the agent register a company and
+     prepare its application.
+   - The boxes under it start ticked, for each company this app registers for the person. "View
+     accounts and activity" is `account.read`. "Manage bills" is `payables.intake`. "Prepare
+     payments" is `payments.prepare`. The person unticks a box the agent should not have.
    - No existing company, unless the person wants the agent to work there too. An existing company
-     stays outside this connection when it is not ticked.
+     stays outside this connection when it is not ticked. Each existing company has its own boxes.
 3. Give the connect step for the client you run in, as
    [The Arios tools are missing](#the-arios-tools-are-missing) lists. In Codex CLI that is
-   `codex mcp login arios --scopes <scopes>`, with the scopes in alphabetical order and separated by
-   commas, for example `account.read,kyc.prepare,kyc.register,payables.intake,payments.prepare`.
+   `codex mcp login arios --scopes kyc.register`.
 4. Ask the person to say when they approved. Then point to onboard-company.
 
-A registration result reports `connection_scopes`, the registration scopes this connection holds in
-the new company. It is empty when the company did not join the connection. A company registered with
-no pre-approved scope is outside the connection. The next call in that company answers
-`company_not_consented`, and [A call needs more access](#a-call-needs-more-access) covers it.
+A registration result reports `connection_scopes`, the scopes this connection holds in the new
+company: `kyc.prepare` and the deferred scopes. It is empty when the company did not join the
+connection. A company registered with no pre-approved scope is outside the connection. The next call
+in that company answers `company_not_consented`, and
+[A call needs more access](#a-call-needs-more-access) covers it.
 
 ## A person new to Arios
 
@@ -107,9 +105,9 @@ is ready, point to onboard-company.
 
 ## The Arios tools are missing
 
-The plugin is installed but its server is not connected.
+If the Arios plugin is enabled and its tools are missing, check whether its MCP server is signed in.
 
-1. Tell the person to enable the Arios plugin.
+1. If the Arios plugin is missing or disabled, tell the person to enable it.
 2. Give the connect step for the client you run in. Each one opens the Arios consent page in the
    browser.
    - Claude Code: run `/mcp`, select the `arios` server and authenticate.
@@ -120,7 +118,10 @@ The plugin is installed but its server is not connected.
      Plugins**, then connect Arios on its **Connectors** tab.
    - Codex CLI: run `codex mcp login arios` in a terminal. `codex mcp login arios --no-browser`
      prints the address when the client has no browser.
-   - ChatGPT and the Codex app: open the Arios plugin under **Plugins** and connect it.
+   - Codex desktop: open **Settings → MCP servers** and select **Authenticate** for the Arios MCP
+     server. Return to the same chat after consenting. Mentioning the plugin in chat does not start
+     sign-in.
+   - ChatGPT: open the Arios plugin under **Plugins** and connect it.
 3. When the server is reachable and the tools stay missing, the client can point at another Arios
    environment. That environment has no connection for this person.
 
@@ -147,24 +148,23 @@ When the call still ends in that error:
 2. Call `identity_get_connection` once to read the approved scopes and companies. When that call
    fails too, skip it.
 3. Name the company that needs approval and each scope the work needs that the connection lacks.
-   Then give one connect step that asks for every scope the whole request needs, so one approval
-   covers the task:
-   - The scopes are the union of the connection's `scopes`, its `registration_scopes` and the
-     `approved_scopes` of every company, plus the ones the person's request needs. A refusal that
-     holds `missing_scopes` names what the refused call needs. When the error holds no list, use the
-     scopes the workflow skill names for its work. For a request that adds a bill and pays it, join
-     the scopes of both skills. Include every scope in `challenge_scopes` when the refusal supplies
-     it.
+   Then give one connect step that asks for every scope the whole request needs in that company and
+   the company lacks, so one approval covers the task:
+   - Take the scopes from `challenge_scopes`, or from `missing_scopes` when the refusal holds no
+     `challenge_scopes`. When the error holds no list, use the scopes the workflow skill names for
+     its work. For a request that adds a bill and pays it, join the scopes of both skills. Leave out
+     a scope that the company's `approved_scopes` already hold.
+   - Do not add the scopes the connection holds. Arios keeps them on the page.
    - Write them in alphabetical order, separated by commas, for example
-     `account.read,payables.intake,payments.prepare`.
-   - On the Arios page the scopes have these names. `account.read` is "Read accounts and
-     transactions". `payables.intake` is "Add bills". `payments.prepare` is "Prepare payments for
-     you to send". `kyc.prepare` is "Prepare your application". `kyc.register` is "Register a
-     company". Tell the person which boxes to tick.
-   - Tell the person to tick the company that needs approval, by its name. A request with
-     `kyc.register` starts the page with only the companies this connection registered ticked. Name
-     each other company that `identity_get_connection` lists, and tell the person to tick it again.
-     When it lists no other company, say nothing about other companies.
+     `payables.intake,payments.prepare`.
+   - On the Arios page the scopes have these names. `account.read` is "View accounts and activity".
+     `payables.intake` is "Manage bills". `payments.prepare` is "Prepare payments". `kyc.prepare` is
+     "Prepare the onboarding application". `kyc.register` with `kyc.prepare` is "Onboard & manage
+     new companies".
+   - The page ticks the scopes of the refused call under the company that needs approval. When the
+     request needs a scope that `identity_get_connection` lists only under another company, tell the
+     person to tick that box under the company that needs it, by name. For example: "Also tick
+     Prepare payments under Northwind BV." Say nothing about the other companies.
    - Claude Code: run `/mcp`, select the `arios` server and authenticate.
    - claude.ai, the Claude desktop app and Cowork: connect Arios again on the **Connectors** tab of
      the Arios plugin under **Customize, Plugins**.
@@ -186,7 +186,7 @@ When the person says they connected again, or says to continue:
    session. Do not say that the approval left out a scope, and do not repeat the call. Then stop.
 2. When the company is among `companies` and its `approved_scopes` hold every scope the call needs,
    repeat the refused call once, with the same arguments and the same `idempotency_key`. Person
-   registration tools need `kyc.register` in `scopes` and no company. Report its result as usual.
+   registration tools need `onboarding` and no company. Report its result as usual.
 3. When a scope is still not approved, say that the new approval did not include it. Do not ask for
    another connect step. Say that the person can do this work in Arios. End the reply there, with no
    conditional suggestion to reconnect again.
