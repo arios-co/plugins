@@ -129,11 +129,11 @@ correction, with a new key and the checks of step 8.
      - **The bill's extraction is `EXTRACTION_STATUS_SUCCEEDED`:** go to step 6 to read its fields,
        then go to step 7 and read the resulting bill. A bill that says `prepared` or
        `waiting_for_you` still needs an invoice comparison.
-     - **No display word and no unfinished extraction:** the bill is not handed over yet. Go to step
-       7, then submit it in step 9.
+     - **No display word and no unfinished extraction:** your work on the bill has not ended yet. Go
+       to step 7, then submit it in step 9.
      - **`prepared` with no unfinished extraction:** go to step 8 for the invoice comparison.
-     - **`waiting_for_you` and the document is on the bill:** the bill was submitted already. Go to
-       step 8 before reporting the person's next step. Optional invoice corrections are still
+     - **`waiting_for_you` and the document is on the bill:** your work on the bill ended already.
+       Go to step 8 before reporting the person's next step. Optional invoice corrections are still
        allowed, and a correction needs a new submit.
 3. **Ask before you create a bill from values you read yourself.** This applies when you typed the
    values off the invoice and Arios has not read the document yet. Show the supplier name, the payee
@@ -167,7 +167,7 @@ correction, with a new key and the checks of step 8.
      link and ask the person to add the PDF in Arios. Do not claim the file is attached, and do not
      retry in silence.
    - A bill with no document carries no display word, because sending the file is still your step. A
-     bill you have not submitted carries none either.
+     bill carries none either while you still work on it, until you submit it.
 6. **Read the extraction.** Arios reads the document and applies eligible bill fields by itself.
    Call `payables_get_bill_extraction` and follow its typed status. `settled: false` alone is not a
    reason to read again.
@@ -244,8 +244,8 @@ correction, with a new key and the checks of step 8.
      the bill's link and ask the person to add the PDF in Arios.
    - For any other refusal, report it and stop. Give the returned bill link or the link from the
      preceding bill read. For a scope or permission refusal, give a link only if it returns one.
-   - Make no correction after the submit unless the person asks for one. A correction after the
-     submit takes the hand-over back, so submit the bill again after it.
+   - Make no correction after the submit unless the person asks for one. A correction or upload
+     after the submit resumes your work, so submit the bill again after it.
 10. **Report the state and next step.** Read the display word from the submit result. A ready bill
     says `prepared`. `waiting_for_you` says a person must act. Follow `person_step.presented` for
     the link, as the section below says. A result with no `person_step.presented` and a link: show
