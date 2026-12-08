@@ -13,7 +13,7 @@ one. You submit every payment yourself in Arios, with the supplier and the amoun
 | ----------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `connect-arios`   | Reports the connection: the companies it was approved for, and what it can do in each one                             |
 | `onboard-company` | Registers a company after you confirm its details, prepares its application and answers compliance follow-up requests |
-| `collect-bills`   | Brings an invoice into Arios as a bill, sends the PDF, and lets Arios read the fields off the document                |
+| `collect-bills`   | Brings an invoice into Arios as a bill with the values and bank accounts it prints, and sends the PDF                 |
 | `spend-summary`   | Answers a spend question from your transaction feed                                                                   |
 | `pay-bill`        | Prepares the payment draft and gives you the link. You submit it in Arios                                             |
 
@@ -84,7 +84,7 @@ can add documents there. The same workflow can register a second company.
 
 - Send, submit or approve a payment
 - Submit or approve a KYC application, or verify your identity for you
-- Save a supplier or enter bank details
+- Save a supplier or choose the bank details a bill is paid to. A person chooses them in Arios
 - Clear a duplicate warning on a bill
 - Work in a company you did not approve
 - Read anything you cannot read yourself in Arios
