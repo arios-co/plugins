@@ -79,9 +79,10 @@ and the checks of step 8.
 1. **Find the invoice.** Get the PDF the person points at: a path, an attachment, or a file they
    name. Read the values it prints: the supplier's name, its billing email and contact name, the
    invoice number, the invoice date and due date, the total and its currency, the payment reference,
-   the supplier's address and every bank account. Quoted invoice text can supply those values too.
-   If the person asks only for a correction on an existing bill, use the supplied invoice values
-   without a new upload. Stay within the fields the person asked you to handle.
+   the supplier's address and every bank account. When the invoice asks to pay another party than
+   the supplier, also read that party's name and address. Quoted invoice text can supply those
+   values too. If the person asks only for a correction on an existing bill, use the supplied
+   invoice values without a new upload. Stay within the fields the person asked you to handle.
    - A receipt for something already paid is not a bill to pay. Say so and create nothing.
    - Ask which company when `identity_get_connection` reports more than one. Never guess the
      company.
@@ -125,9 +126,11 @@ and the checks of step 8.
      - **`waiting_for_you`:** your work on the bill ended already. Go to step 7 before reporting the
        person's next step. Optional invoice corrections are still allowed, and a correction needs a
        new submit.
-3. **Ask before you create the bill.** Show the person the values you will send: the supplier's name
-   and email, the amount and its currency, the invoice and due dates, the payment reference and
-   every bank account. Ask whether to submit the bill with these values, and wait for the answer.
+3. **Ask before you create the bill.** Show the person every value step 4 sends: the supplier's
+   name, contact person, email and address, the invoice number, the amount and its currency, the
+   invoice and due dates, the payment reference, every bank account, and the name and address of the
+   party the invoice asks to pay when it names one besides the supplier. Ask whether to submit the
+   bill with these values, and wait for the answer.
    - Arios matches a saved supplier on the payee email, so this value decides which supplier the
      bill goes to.
    - On a yes, go to step 4 with these values. On anything else, create nothing and say so.
@@ -135,17 +138,18 @@ and the checks of step 8.
    the person confirmed. Use the same key again on a retry of the same invoice in this chat.
    - Send each value as the invoice prints it: `payee_name`, `payee_contact_name`, `payee_email`,
      `invoice_number`, `invoice_date`, `due_date`, `amount` with its currency, `payment_reference`
-     and `payee_address`. Write dates as `YYYY-MM-DD`. Give the address country as its ISO 3166-1
-     alpha-3 code, for example `NLD`. Leave out a value the invoice does not print. Never invent a
-     value.
+     and `payee_address`. Send `currency` alone when the invoice prints a currency and no total.
+     Send `remit_to_name` and `remit_to_address` when the invoice asks to pay another party than the
+     payee. Write dates as `YYYY-MM-DD`. Give the address country as its ISO 3166-1 alpha-3 code,
+     for example `NLD`. Leave out a value the invoice does not print. Never invent a value.
    - Send every IBAN the invoice prints in `bank_accounts`: each `iban` with its `bic` and its
      `bank_name` when the invoice prints them. Copy each one as printed. Leave out an account the
      invoice prints only as a sort code and account number. Arios does not take it from you, and
      reads it from the invoice. Arios keeps the IBANs as the bank details you read, and checks them
      against its own reading of the invoice.
-   - Report each entry of the returned `result` as step 8 says.
-   - Never send `evidence` or `document_read`. Only Arios's own review sends them, and Arios refuses
-     them from you.
+   - Report each entry of the returned `result` as step 8 says. A bill keeps the values Arios took,
+     so a field that was not taken is not on the bill. One malformed bank account makes Arios take
+     none of the accounts. Tell the person that no bank details are on the bill.
    - Report what the result says about the supplier now, not at the end: which supplier Arios
      matched, or that the bill waits for the person to confirm the supplier in Arios, with the link.
    - Never name a supplier in the arguments.
@@ -183,19 +187,13 @@ and the checks of step 8.
    - If there are no supplied invoice values to correct, skip the update and go to step 9. Do not
      read the bill just to attempt a correction you cannot ground. Never invent an amount, reference
      or date. If the person asks only for selected fields, leave the others for them.
-   - **Every new update requires its own fresh `payables_get_bill` call immediately before it**.
-     This gate applies to a new correction, including changed arguments with a new key. An
-     interrupted call with its original key and unchanged arguments follows the replay path above.
-     Do not reuse an earlier read, even when the bill appeared unchanged. The next Arios call after
-     that fresh read must be the update. Compare with that stored bill. Wait for the read result
-     before the write. An archived or cancelled bill stops with its status and link, without an
-     update.
    - Send `bill_id`, a fresh `idempotency_key`, and only changed allowed fields: `payee_name`,
      `payee_contact_name`, `payee_email`, `invoice_number`, `invoice_date`, `due_date`, `amount`,
-     `payment_reference`, `notes`, `payee_address` and `bank_accounts`. Include a missing payment
-     reference when the invoice prints it. Send amount and currency together as one Money value. Use
-     explicit invoice dates written as `YYYY-MM-DD`. Calculate no date from payment terms. Ask no
-     confirmation question before a correction.
+     `currency`, `payment_reference`, `notes`, `payee_address`, `bank_accounts`, `remit_to_name` and
+     `remit_to_address`. Include a missing payment reference when the invoice prints it. Send amount
+     and currency together as one Money value, and `currency` alone only for a bill with no amount.
+     Use explicit invoice dates written as `YYYY-MM-DD`. Calculate no date from payment terms. Ask
+     no confirmation question before a correction.
    - A `payee_address` replaces the stored address whole, so send every part the invoice prints. A
      `bank_accounts` value replaces every stored account. Send it as `accounts` with every IBAN the
      invoice prints, each with its `bic` and `bank_name`, when this chat did not send them on the
@@ -214,9 +212,8 @@ and the checks of step 8.
      bill held that value already. Any other reason means the bill keeps its own value: name the
      field and say a person can change it in Arios. Report only what the result confirms. Never
      claim that a value you sent is on the bill without an applied entry for it.
-   - Recover an interrupted update through the replay path above, before the fresh-read and
-     terminal-state gates for a new update. A replay reports the stored result, even after later
-     bill changes.
+   - Recover an interrupted update through the replay path above, before any read or status check. A
+     replay reports the stored result, even after later bill changes.
    - If update is refused, report the refusal and the bill landing link from the result or the
      preceding bill read, and say that the correction did not succeed. Follow the same-key retry
      rule below for a temporary failure. Do not retry a refused correction or work around it through
@@ -235,8 +232,8 @@ and the checks of step 8.
      the bill's link and ask the person to add the PDF in Arios.
    - For any other refusal, report it and stop. Give the returned bill link or the link from the
      preceding bill read. For a scope or permission refusal, give a link only if it returns one.
-   - Make no correction after the submit unless the person asks for one. A correction or upload
-     after the submit resumes your work, so submit the bill again after it.
+   - Make no correction after the submit unless the person asks for one. A correction after the
+     submit resumes your work, so submit the bill again after it.
 10. **Report the state and next step.** Read the display word from the submit result. A ready bill
     says `prepared`. `waiting_for_you` says a person must act. Follow `person_step.presented` for
     the link, as the section below says. A result with no `person_step.presented` and a link: show
@@ -247,12 +244,19 @@ and the checks of step 8.
     - A `reading` with `READING_STATUS_UNREADABLE` or `READING_STATUS_NOT_READ`: say that Arios
       could not read the invoice, with its `unreadable_reason` when the result has one. A person can
       have it read again in Arios.
+    - A `reading` with `READING_STATUS_FILE_NOT_READABLE`: say that Arios cannot read this file,
+      with its `unreadable_reason` when the result has one. A person enters the values in Arios, or
+      archives the bill and uploads a smaller file.
     - A possible duplicate, supplier confirmation, sender review and the choice of bank details stay
       for a person. Say which one is still needed. No agent write clears a duplicate warning.
+    - A bill with neither `supplier` nor `supplier_suggestion`: say that a person chooses its
+      supplier in Arios, and give the bill's link as the section below says.
     - When a date cannot be corrected from an explicit invoice date, say that a person enters it in
       Arios. Print no date you calculated yourself.
     - When the bill is ready with a linked supplier, say which supplier Arios matched. You did not
       choose it. Never say a bill was paid.
+    - Offer to prepare a payment only for a bill whose status is `BILL_STATUS_READY_TO_PAY`. For any
+      other bill, offer no payment, also not for when it becomes ready.
 
 ## Refusals
 
@@ -260,6 +264,11 @@ A payables refusal states a fact and carries a `reason`. These rules say what to
 refusal means" in connect-arios covers the refusals of the connection. The steps above win where
 they say more.
 
+Arios refuses one value at a time. When you ask the person for a refused value, ask in the same
+reply for every other value the call still lacks, such as the currency of an amount.
+
+- `BILL_HAS_INVOICE`: the bill already has its invoice, and a bill has one. Read the bill and
+  continue with its next step. Do not upload again.
 - `BILL_HAS_NO_DOCUMENT`: attach the invoice first as step 5 says. When you do not hold it, report
   the bill's link so the person adds it in Arios.
 - `BILL_OWNER_PROJECTION_NOT_READY`, `PAYMENT_SERVICE_UNAVAILABLE` or `STORAGE_UNAVAILABLE`: make
@@ -279,9 +288,12 @@ they say more.
   or repeat the call with the arguments of the first one.
 - `INVALID_DATE_ARGUMENT`: the named date is not in `YYYY-MM-DD` form. When the invoice prints that
   date so that it reads only one way, send it as `YYYY-MM-DD` with a new key. Otherwise ask the
-  person for the date. Never calculate a date, and never guess the order of day, month and year.
+  person for the date, and quote the date as the invoice prints it. Offer no date of your own and no
+  reading of the printed one. Never calculate a date, and never guess the order of day, month and
+  year.
 - `INVALID_BILL`: an amount has no currency, or a value cannot be read. Ask the person for the
-  missing fact, such as the currency of the amount. Never choose a currency yourself.
+  missing fact, such as the currency of the amount. Offer no value of your own, and never choose a
+  currency yourself.
 - `BILL_UPLOAD_CONTENT_TYPE_NOT_ALLOWED`: this company's bills do not accept the file type, and the
   refusal lists the types they accept. Name those types, ask the person for the invoice in one of
   them, and give the bill's link. Never request an upload under a content type the file does not
