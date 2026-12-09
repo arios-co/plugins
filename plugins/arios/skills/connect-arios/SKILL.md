@@ -77,8 +77,8 @@ registration and the work in the new company, so the agent can prepare its appli
    - "Onboard & manage new companies" starts ticked. It lets the agent register a company and
      prepare its application.
    - The boxes under it start ticked, for each company this app registers for the person. "View
-     accounts and activity" is `account.read`. "Manage bills" is `payables.intake`. "Prepare
-     payments" is `payments.prepare`. The person unticks a box the agent should not have.
+     accounts and activity" is `account.read`. "Manage bills" is `payables.intake`. "View and
+     prepare payments" is `payments.prepare`. The person unticks a box the agent should not have.
    - No existing company, unless the person wants the agent to work there too. An existing company
      stays outside this connection when it is not ticked. Each existing company has its own boxes.
 3. Give the connect step for the client you run in, as
@@ -157,13 +157,13 @@ When the call still ends in that error:
    - Write them in alphabetical order, separated by commas, for example
      `payables.intake,payments.prepare`.
    - On the Arios page the scopes have these names. `account.read` is "View accounts and activity".
-     `payables.intake` is "Manage bills". `payments.prepare` is "Prepare payments". `kyc.prepare` is
-     "Prepare the onboarding application". `kyc.register` with `kyc.prepare` is "Onboard & manage
-     new companies".
+     `payables.intake` is "Manage bills". `payments.prepare` is "View and prepare payments".
+     `kyc.prepare` is "Prepare the onboarding application". `kyc.register` with `kyc.prepare` is
+     "Onboard & manage new companies".
    - The page ticks the scopes of the refused call under the company that needs approval. When the
      request needs a scope that `identity_get_connection` lists only under another company, tell the
-     person to tick that box under the company that needs it, by name. For example: "Also tick
-     Prepare payments under Northwind BV." Say nothing about the other companies.
+     person to tick that box under the company that needs it, by name. For example: "Also tick View
+     and prepare payments under Northwind BV." Say nothing about the other companies.
    - Claude Code: run `/mcp`, select the `arios` server and authenticate.
    - claude.ai, the Claude desktop app and Cowork: connect Arios again on the **Connectors** tab of
      the Arios plugin under **Customize, Plugins**.
