@@ -151,11 +151,11 @@ When the call still ends in that error:
    the company lacks, so one approval covers the task:
    - Take the scopes from `challenge_scopes`, or from `missing_scopes` when the refusal holds no
      `challenge_scopes`. When the error holds no list, use the scopes the workflow skill names for
-     its work. For a request that adds a bill and pays it, join the scopes of both skills. Leave out
-     a scope that the company's `approved_scopes` already hold.
+     its work. Adding a bill and opening its payment review both use payables.intake. Leave out a
+     scope that the company's `approved_scopes` already hold.
    - Do not add the scopes the connection holds. Arios keeps them on the page.
    - Write them in alphabetical order, separated by commas, for example
-     `payables.intake,payments.prepare`.
+     `account.read,payables.intake`.
    - On the Arios page the scopes have these names. `account.read` is "View accounts and activity".
      `payables.intake` is "Manage bills". `payments.prepare` is "View and prepare payments".
      `kyc.prepare` is "Prepare the onboarding application". `kyc.register` with `kyc.prepare` is

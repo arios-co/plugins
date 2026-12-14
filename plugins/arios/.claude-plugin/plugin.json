@@ -1,8 +1,8 @@
 {
   "name": "arios",
   "displayName": "Arios",
-  "version": "0.1.516",
-  "description": "Connect your assistant to your company in Arios. Read accounts and transactions, bring bills in, and prepare a bill payment. The plugin never moves money: a person submits every payment in Arios.",
+  "version": "0.1.559",
+  "description": "Connect your assistant to your company in Arios. Read accounts and transactions, stage invoice sources and explicitly submit bills for processing. A person reviews advice and controls bill-linked payment terms in Arios.",
   "author": {
     "name": "Arios",
     "url": "https://arios.co"

@@ -94,7 +94,7 @@ END {
     link = substr(message, RSTART, RLENGTH)
     message = substr(message, RSTART + RLENGTH)
     sub(/[.,;:!?]+$/, "", link)
-    if (link ~ (site "/bills/" id query) || link ~ (site "/onboarding/continue" query)) exit
+    if (link ~ (site "/bills/" id query) || link ~ (site "/payment-drafts/" id query) || link ~ (site "/onboarding/continue" query)) exit
   }
   printf "%s\n", "{\"decision\":\"block\",\"reason\":\"The person cannot act without the link. Give the person the link of their step from the last Arios result that has one, as a Markdown link. Say it opens their step in Arios, then end your turn. If no Arios result gave a link, end your turn.\"}"
 }

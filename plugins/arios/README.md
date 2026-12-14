@@ -2,7 +2,8 @@
 
 Connect Claude, ChatGPT or Codex to Arios. The assistant registers your company from its registry
 extract and prepares its KYC application. Once Arios approves the company, it reads your accounts
-and bills, brings new invoices in, and prepares a bill payment for you to submit.
+and bills, brings new invoices in, shows current bill advice with a link for you to review payment
+terms, and prepares payments to your saved recipients for you to submit.
 
 **The plugin never moves money.** It has no tool that submits a payment and no tool that approves
 one. You submit every payment yourself in Arios, with the supplier and the amount in front of you.
@@ -13,9 +14,10 @@ one. You submit every payment yourself in Arios, with the supplier and the amoun
 | ----------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `connect-arios`   | Reports the connection: the companies it was approved for, and what it can do in each one                             |
 | `onboard-company` | Registers a company after you confirm its details, prepares its application and answers compliance follow-up requests |
-| `collect-bills`   | Brings an invoice into Arios as a bill with the values and bank accounts it prints, and sends the PDF                 |
+| `collect-bills`   | Stages supplied invoice sources and explicitly submits them for processing                                            |
 | `spend-summary`   | Answers a spend question from your transaction feed                                                                   |
-| `pay-bill`        | Prepares the payment draft and gives you the link. You submit it in Arios                                             |
+| `pay-bill`        | Reads current bill advice and payment state, then gives you the returned bill link                                    |
+| `prepare-payment` | Prepares a payment to a saved recipient for you to review, submit and approve in Arios                                |
 
 The assistant picks the right skill from what you ask. In Claude Code you can also start one by its
 name, for example `/arios:collect-bills`.
@@ -85,7 +87,7 @@ can add documents there. The same workflow can register a second company.
 - Send, submit or approve a payment
 - Submit or approve a KYC application, or verify your identity for you
 - Save a supplier or choose the bank details a bill is paid to. A person chooses them in Arios
-- Clear a duplicate warning on a bill
+- Change a bill after processing handoff or turn a duplicate finding into a released hold
 - Work in a company you did not approve
 - Read anything you cannot read yourself in Arios
 
