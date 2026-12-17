@@ -78,7 +78,8 @@ registration and the work in the new company, so the agent can prepare its appli
      prepare its application.
    - The boxes under it start ticked, for each company this app registers for the person. "View
      accounts and activity" is `account.read`. "Manage bills" is `payables.intake`. "View and
-     prepare payments" is `payments.prepare`. The person unticks a box the agent should not have.
+     prepare payments" is `payments.prepare`. "Invite teammates" is `team.invite`. The person
+     unticks a box the agent should not have.
    - No existing company, unless the person wants the agent to work there too. An existing company
      stays outside this connection when it is not ticked. Each existing company has its own boxes.
 3. Give the connect step for the client you run in, as
@@ -158,8 +159,8 @@ When the call still ends in that error:
      `account.read,payables.intake`.
    - On the Arios page the scopes have these names. `account.read` is "View accounts and activity".
      `payables.intake` is "Manage bills". `payments.prepare` is "View and prepare payments".
-     `kyc.prepare` is "Prepare the onboarding application". `kyc.register` with `kyc.prepare` is
-     "Onboard & manage new companies".
+     `team.invite` is "Invite teammates". `kyc.prepare` is "Prepare the onboarding application".
+     `kyc.register` with `kyc.prepare` is "Onboard & manage new companies".
    - The page ticks the scopes of the refused call under the company that needs approval. When the
      request needs a scope that `identity_get_connection` lists only under another company, tell the
      person to tick that box under the company that needs it, by name. For example: "Also tick View

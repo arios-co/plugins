@@ -318,10 +318,12 @@ no retry.
      verification. Report only the result that ended the wait.
 8. **Leave submission to the founder.** When `can_submit` is true or `waiting_for_you` asks for
    review, say the founder reviews and submits in Arios. Follow the `person_step.presented` of the
-   last result that had one. Then stop. Do not wait for the review and do not read the application
-   again. When Arios is reviewing or processing, report that state. Never call a product tool to
-   test whether approval arrived. Later follow-up requests use steps 5 and 6. The founder submits
-   that round in Arios too.
+   last result that had one. Offer once to invite the founder's co-founders or teammates. Say that
+   they join as members and that the founder confirms the invitations in Arios. When the founder
+   says yes, follow invite-teammates. Then stop. Do not wait for the review and do not read the
+   application again. When Arios is reviewing or processing, report that state. Never call a product
+   tool to test whether approval arrived. Later follow-up requests use steps 5 and 6. The founder
+   submits that round in Arios too.
 
 ## Retries and refusals
 

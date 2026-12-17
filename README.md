@@ -10,14 +10,15 @@ one. You submit every payment yourself in Arios, with the supplier and the amoun
 
 ## What it does
 
-| Skill             | What happens                                                                                                          |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `connect-arios`   | Reports the connection: the companies it was approved for, and what it can do in each one                             |
-| `onboard-company` | Registers a company after you confirm its details, prepares its application and answers compliance follow-up requests |
-| `collect-bills`   | Stages supplied invoice sources and explicitly submits them for processing                                            |
-| `spend-summary`   | Answers a spend question from your transaction feed                                                                   |
-| `pay-bill`        | Reads current bill advice and payment state, then gives you the returned bill link                                    |
-| `prepare-payment` | Prepares a payment to a saved recipient for you to review, submit and approve in Arios                                |
+| Skill              | What happens                                                                                                          |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `connect-arios`    | Reports the connection: the companies it was approved for, and what it can do in each one                             |
+| `onboard-company`  | Registers a company after you confirm its details, prepares its application and answers compliance follow-up requests |
+| `collect-bills`    | Stages supplied invoice sources and explicitly submits them for processing                                            |
+| `spend-summary`    | Answers a spend question from your transaction feed                                                                   |
+| `pay-bill`         | Reads current bill advice and payment state, then gives you the returned bill link                                    |
+| `prepare-payment`  | Prepares a payment to a saved recipient for you to review, submit and approve in Arios                                |
+| `invite-teammates` | Asks Arios to invite the people you name as members. You confirm the invitations in Arios                             |
 
 The assistant picks the right skill from what you ask. In Claude Code you can also start one by its
 name, for example `/arios:collect-bills`.
@@ -88,6 +89,7 @@ can add documents there. The same workflow can register a second company.
 - Submit or approve a KYC application, or verify your identity for you
 - Save a supplier or choose the bank details a bill is paid to. A person chooses them in Arios
 - Change a bill after processing handoff or turn a duplicate finding into a released hold
+- Give a teammate a role other than member, or change or remove a role
 - Work in a company you did not approve
 - Read anything you cannot read yourself in Arios
 
