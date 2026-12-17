@@ -41,7 +41,9 @@ refusal that lists the approved companies. Give the person that name, and read i
      Each company has its own scopes, so two companies can differ. A company with `registered: true`
      was registered by this connection. Its approved scopes are `kyc.prepare` plus the deferred
      scopes.
-   - `usable_scopes` holds the approved scopes that the person's permissions in Arios cover there.
+   - `usable_scopes` lists approved scopes for which the person has at least one permission. A
+     connection that can only view bills can still show `payables.intake` as usable.
+   - `can_upload_bills` tells you whether the connection can upload bills in this company.
    - `onboarding` is present when the person let the connection register new companies and prepare
      their applications. It gives the connection `kyc.register` and `kyc.prepare`. `kyc.register`
      acts for the person and needs no company. Report onboarding once, not for each company.
@@ -51,20 +53,22 @@ refusal that lists the approved companies. Give the person that name, and read i
      and approves that scope for that company. Do not diagnose a missing permission from an empty
      usable list when the scope was never approved. For that scope, do not ask for a permission
      grant unless a later connection result reports it approved and not usable in the company.
-   - When the scope is approved but is not among the company's `usable_scopes`, the person lacks the
-     permission there. Name the company and say that somebody with the rights in Arios must give the
-     person that permission before the connection can do that work there.
-   - When the scope is usable in the company, say that the connection can do that work there.
+   - For bill uploads with `payables.intake` approved, use `can_upload_bills`. Confirm access only
+     when it is true. If false, say this connection cannot upload bills for that company. If the
+     field is absent, say upload access is unconfirmed.
+   - For other work, report which approved scopes are usable in the company. When an approved scope
+     is missing from `usable_scopes`, name the company and say that somebody with the rights in
+     Arios must give the person that permission before the connection can do that work there.
 5. When the connection holds no company, say so. A connection with `onboarding` can register a
    company for this person. Point to onboard-company. This is a valid connection, and an empty
    company list alone is no reason to reconnect. With more than one company, name them all. Company
    tools need a company, and the next skill asks which one. Registration tools need none. Never pick
    a company here.
-6. **End with a separate remedy for each requested scope.** Name the scope itself in each line. For
-   an approved but unusable scope, name the permission someone must give in that company. For an
-   unapproved scope, say only that the person connects again and approves that scope. A later
-   connection read decides whether a permission is missing after that approval. Do not ask for its
-   permission now, and do not combine the remedies as "ask for the permissions". Then stop.
+6. **End with a separate result for each requested scope.** Name the scope itself in each line. For
+   an approved scope, report the result from step 4. For an unapproved scope, say only that the
+   person connects again and approves that scope. A later connection read decides whether a
+   permission is missing after that approval. Do not ask for its permission now, and do not combine
+   the remedies as "ask for the permissions". Then stop.
 
 ## Connect to register a company
 
@@ -77,8 +81,8 @@ registration and the work in the new company, so the agent can prepare its appli
    - "Onboard & manage new companies" starts ticked. It lets the agent register a company and
      prepare its application.
    - The boxes under it start ticked, for each company this app registers for the person. "View
-     accounts and activity" is `account.read`. "Manage bills" is `payables.intake`. "View and
-     prepare payments" is `payments.prepare`. "Invite teammates" is `team.invite`. The person
+     accounts and activity" is `account.read`. "View and upload bills" is `payables.intake`. "View
+     and prepare payments" is `payments.prepare`. "Invite teammates" is `team.invite`. The person
      unticks a box the agent should not have.
    - No existing company, unless the person wants the agent to work there too. An existing company
      stays outside this connection when it is not ticked. Each existing company has its own boxes.
@@ -158,9 +162,9 @@ When the call still ends in that error:
    - Write them in alphabetical order, separated by commas, for example
      `account.read,payables.intake`.
    - On the Arios page the scopes have these names. `account.read` is "View accounts and activity".
-     `payables.intake` is "Manage bills". `payments.prepare` is "View and prepare payments".
-     `team.invite` is "Invite teammates". `kyc.prepare` is "Prepare the onboarding application".
-     `kyc.register` with `kyc.prepare` is "Onboard & manage new companies".
+     `payables.intake` is "View and upload bills". `payments.prepare` is "View and prepare
+     payments". `team.invite` is "Invite teammates". `kyc.prepare` is "Prepare the onboarding
+     application". `kyc.register` with `kyc.prepare` is "Onboard & manage new companies".
    - The page ticks the scopes of the refused call under the company that needs approval. When the
      request needs a scope that `identity_get_connection` lists only under another company, tell the
      person to tick that box under the company that needs it, by name. For example: "Also tick View
